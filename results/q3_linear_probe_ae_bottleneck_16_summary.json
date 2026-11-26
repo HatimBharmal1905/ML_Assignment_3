@@ -1,0 +1,8 @@
+{
+  "name": "q3_linear_probe_ae_bottleneck_16",
+  "feature_dimensions": 1024,
+  "epochs": 30,
+  "best_validation_accuracy": 0.4805999994277954,
+  "training_seconds": 12.000403881072998,
+  "encoder_frozen": true
+}

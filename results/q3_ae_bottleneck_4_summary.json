@@ -1,0 +1,10 @@
+{
+  "name": "q3_ae_bottleneck_4",
+  "bottleneck_channels": 4,
+  "parameters": 59527,
+  "epochs": 20,
+  "best_validation_mse": 0.004225014977902174,
+  "training_seconds": 270.24661803245544,
+  "denoising": false,
+  "noise_std": null
+}

@@ -1,0 +1,8 @@
+{
+  "name": "q3_linear_probe_denoising_ae",
+  "feature_dimensions": 1024,
+  "epochs": 30,
+  "best_validation_accuracy": 0.5185999870300293,
+  "training_seconds": 12.158265829086304,
+  "encoder_frozen": true
+}

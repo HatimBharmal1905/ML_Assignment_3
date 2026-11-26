@@ -1,0 +1,48 @@
+{
+    "dataset": "CIFAR-10",
+    "seed": 26013,
+    "training_samples": 45000,
+    "validation_samples": 5000,
+    "class_distribution": {
+        "airplane": {
+            "train": 4500,
+            "validation": 500
+        },
+        "automobile": {
+            "train": 4500,
+            "validation": 500
+        },
+        "bird": {
+            "train": 4500,
+            "validation": 500
+        },
+        "cat": {
+            "train": 4500,
+            "validation": 500
+        },
+        "deer": {
+            "train": 4500,
+            "validation": 500
+        },
+        "dog": {
+            "train": 4500,
+            "validation": 500
+        },
+        "frog": {
+            "train": 4500,
+            "validation": 500
+        },
+        "horse": {
+            "train": 4500,
+            "validation": 500
+        },
+        "ship": {
+            "train": 4500,
+            "validation": 500
+        },
+        "truck": {
+            "train": 4500,
+            "validation": 500
+        }
+    }
+}

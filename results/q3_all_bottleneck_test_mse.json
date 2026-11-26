@@ -1,0 +1,14 @@
+[
+  {
+    "bottleneck_channels": 4,
+    "test_reconstruction_mse": 0.004235954789320628
+  },
+  {
+    "bottleneck_channels": 16,
+    "test_reconstruction_mse": 0.00211018518358469
+  },
+  {
+    "bottleneck_channels": 64,
+    "test_reconstruction_mse": 0.0015989557114740212
+  }
+]

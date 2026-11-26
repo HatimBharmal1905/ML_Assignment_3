@@ -1,0 +1,74 @@
+{
+  "q2_mlp_clean": {
+    "airplane": 0.575,
+    "automobile": 0.531,
+    "bird": 0.376,
+    "cat": 0.243,
+    "deer": 0.324,
+    "dog": 0.381,
+    "frog": 0.665,
+    "horse": 0.649,
+    "ship": 0.596,
+    "truck": 0.606
+  },
+  "q2_cnn_clean": {
+    "airplane": 0.747,
+    "automobile": 0.901,
+    "bird": 0.672,
+    "cat": 0.479,
+    "deer": 0.725,
+    "dog": 0.639,
+    "frog": 0.821,
+    "horse": 0.769,
+    "ship": 0.811,
+    "truck": 0.792
+  },
+  "q2_mlp_permuted": {
+    "airplane": 0.625,
+    "automobile": 0.649,
+    "bird": 0.301,
+    "cat": 0.251,
+    "deer": 0.414,
+    "dog": 0.453,
+    "frog": 0.599,
+    "horse": 0.631,
+    "ship": 0.608,
+    "truck": 0.504
+  },
+  "q2_cnn_permuted": {
+    "airplane": 0.566,
+    "automobile": 0.484,
+    "bird": 0.324,
+    "cat": 0.347,
+    "deer": 0.307,
+    "dog": 0.42,
+    "frog": 0.615,
+    "horse": 0.493,
+    "ship": 0.578,
+    "truck": 0.595
+  },
+  "q2_mlp_occluded": {
+    "airplane": 0.565,
+    "automobile": 0.616,
+    "bird": 0.34,
+    "cat": 0.273,
+    "deer": 0.355,
+    "dog": 0.254,
+    "frog": 0.566,
+    "horse": 0.583,
+    "ship": 0.661,
+    "truck": 0.555
+  },
+  "q2_cnn_occluded": {
+    "airplane": 0.7,
+    "automobile": 0.735,
+    "bird": 0.505,
+    "cat": 0.397,
+    "deer": 0.606,
+    "dog": 0.646,
+    "frog": 0.777,
+    "horse": 0.77,
+    "ship": 0.77,
+    "truck": 0.788
+  }
+}

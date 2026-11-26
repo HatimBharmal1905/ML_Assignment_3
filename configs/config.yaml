@@ -1,0 +1,21 @@
+seed: 26013
+
+dataset:
+  name: CIFAR10
+  train_size: 45000
+  validation_size: 5000
+  num_classes: 10
+
+training:
+  batch_size: 64
+  num_workers: 0
+  learning_rate: 0.001
+  classifier_epochs: 30
+  autoencoder_epochs: 20
+  device: auto
+
+paths:
+  data: data
+  results: results
+  logs: results/logs
+  figures: results/figures

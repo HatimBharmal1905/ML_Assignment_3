@@ -1,0 +1,10 @@
+{
+  "name": "q3_denoising_ae",
+  "bottleneck_channels": 16,
+  "parameters": 78739,
+  "epochs": 20,
+  "best_validation_mse": 0.00549681296274066,
+  "training_seconds": 297.2370500564575,
+  "denoising": true,
+  "noise_std": 0.25
+}

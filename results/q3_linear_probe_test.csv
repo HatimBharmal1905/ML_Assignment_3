@@ -1,0 +1,5 @@
+name,feature_dimensions,epochs,best_validation_accuracy,training_seconds,encoder_frozen,test_accuracy,test_correct,test_total,encoder,bottleneck_channels,denoising_encoder
+q3_linear_probe_ae_bottleneck_4,256,30,0.382999986410141,9.845768213272095,True,0.3805999755859375,3806,10000,q3_ae_bottleneck_4,4,False
+q3_linear_probe_ae_bottleneck_16,1024,30,0.4805999994277954,12.000403881072998,True,0.47429999709129333,4743,10000,q3_ae_bottleneck_16,16,False
+q3_linear_probe_ae_bottleneck_64,4096,30,0.5819999575614929,21.786011457443237,True,0.5848000049591064,5848,10000,q3_ae_bottleneck_64,64,False
+q3_linear_probe_denoising_ae,1024,30,0.5185999870300293,12.158265829086304,True,0.5128999948501587,5129,10000,q3_denoising_ae,16,True

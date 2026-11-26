@@ -1,0 +1,421 @@
+\documentclass[10pt,twocolumn]{article}
+
+% CVPR-style two-column report using standard LaTeX packages.
+\usepackage[a4paper,top=1.65cm,bottom=1.7cm,left=1.55cm,right=1.55cm,columnsep=0.55cm]{geometry}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1pt}
+\setlist{nosep,leftmargin=*}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\graphicspath{{results/}{results/figures/}}
+
+% Float tuning: let figures/tables fill pages instead of leaving gaps.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{4}
+\setcounter{dbltopnumber}{4}
+\setcounter{totalnumber}{6}
+
+\title{\vspace{-1.1em}\bfseries Empirical Study of Neural Networks,\\
+Convolutional Autoencoders, and Feature-Space Learning on CIFAR-10}
+\author{Hatim Bharmal\\
+M.Tech. Computer Science and Engineering\\
+Indian Institute of Technology Jodhpur\\
+\texttt{M26CSE013}}
+\date{}
+
+\begin{document}
+\twocolumn[
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+This report studies representation learning and generalization on CIFAR-10 through four experiments. First, multilayer perceptrons (MLPs) with different depth and width are compared, followed by a random-label memorization experiment. Second, MLPs and convolutional neural networks (CNNs) are evaluated under clean, spatially permuted, and centrally occluded inputs. Third, convolutional autoencoders are studied at multiple bottleneck sizes, including denoising reconstruction and frozen linear-probe evaluation. Finally, support vector machines (SVMs) and K-means clustering are applied to a fixed 128-dimensional representation extracted from a frozen CNN. Results show that convolutional structure is valuable for image classification, larger autoencoder bottlenecks improve reconstruction in the tested setting, and a linear SVM performs competitively on the learned CNN features. Unsupervised clusters, however, only partially align with semantic classes.
+\end{abstract}
+\vspace{0.7em}
+]
+
+\section{Introduction}
+Image classification performance depends not only on model capacity but also on the inductive bias of the architecture and the quality of the learned representation. This work investigates these factors using CIFAR-10, a ten-class image dataset. The experiments examine (i) MLP capacity and memorization, (ii) the importance of spatial structure, (iii) convolutional autoencoder representations and denoising, and (iv) supervised and unsupervised learning in a fixed feature space.
+
+The experiments use a common deterministic seed derived from the student roll number, 26013. Validation data are used for model and hyperparameter selection. Test data are reserved for final evaluation where reported. The report distinguishes validation metrics from test metrics throughout.
+
+\section{Dataset and Experimental Protocol}
+CIFAR-10 contains 60,000 colour images of size $32\times32$ across ten classes: airplane, automobile, bird, cat, deer, dog, frog, horse, ship, and truck. The experiments use 45,000 training samples, 5,000 validation samples, and the official 10,000-sample test set for the supervised experiments described below.
+
+Images are represented as tensors with three channels and values scaled to $[0,1]$. Unless otherwise stated, the validation set is used for model selection. The official test set is not used to select model configurations. All reported results are from the recorded experimental runs.
+
+\section{Q1: MLP Capacity, Generalization, and Memorization}
+
+\subsection{Shallow-Wide and Deep-Narrow MLPs}
+Two MLPs with approximately matched parameter counts were compared:
+\begin{itemize}
+\item Shallow-wide: $3072\rightarrow512\rightarrow10$, with 1,578,506 parameters.
+\item Deep-narrow: $3072\rightarrow450\rightarrow450\rightarrow10$, with 1,590,310 parameters.
+\end{itemize}
+Both models were trained for 30 epochs. The shallow-wide model achieved a final training accuracy of 54.83\% and validation accuracy of 47.88\%, with its best validation accuracy of 50.34\% at epoch 20. The deep-narrow model achieved a final training accuracy of 64.04\% and validation accuracy of 50.54\%, with its best validation accuracy of 52.32\% at epoch 21 (Table~\ref{tab:q1mlp}, Fig.~\ref{fig:q1a}).
+
+\begin{table}[t]
+\centering
+\caption{Q1(a): MLP comparison. Best validation accuracy is selected across epochs.}
+\label{tab:q1mlp}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Params & Final train & Final val & Best val\\
+\midrule
+Shallow-wide & 1.579M & 54.83\% & 47.88\% & 50.34\%\\
+Deep-narrow & 1.590M & 64.04\% & 50.54\% & 52.32\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The deep-narrow MLP achieved higher training and validation accuracy than the shallow-wide model despite having a similar parameter count. Its larger final train-validation gap (13.50 percentage points, compared with 6.95 points for the shallow-wide model) also indicates a greater degree of overfitting at the final epoch. The best validation checkpoints occurred before the final epoch for both models, emphasizing the importance of validation-based checkpoint selection.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\includegraphics[width=\linewidth]{results/figures/mlp_shallow_wide_curves.png}
+\caption{Shallow-wide MLP}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\includegraphics[width=\linewidth]{results/figures/mlp_deep_narrow_curves.png}
+\caption{Deep-narrow MLP}
+\end{subfigure}
+\caption{Q1(a): Training and validation loss/accuracy curves for the two MLPs.}
+\label{fig:q1a}
+\end{figure*}
+
+\subsection{Random-Label Memorization}
+To test memorization capacity, an MLP with hidden dimensions $(2048,2048,1024)$ and 12,598,282 parameters was trained on 4,096 training examples whose labels were replaced with random labels. The model was trained for 300 epochs using Adam with learning rate $10^{-3}$ and batch size 256.
+
+The final training accuracy on the random labels reached 99.98\% with training loss 0.0127, while validation accuracy against the original CIFAR-10 labels was approximately 10.72\% (chance level for ten classes) with validation loss 19.3313 (Fig.~\ref{fig:q1b}). The result demonstrates that a sufficiently expressive neural network can memorize arbitrary training targets without learning a representation that generalizes to the original task.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\includegraphics[width=\linewidth]{results/q1b_accuracy.png}
+\caption{Accuracy}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\includegraphics[width=\linewidth]{results/q1b_loss.png}
+\caption{Cross-entropy loss}
+\end{subfigure}
+\caption{Q1(b): Random-label memorization. Training fits the random labels almost perfectly, while true-label validation accuracy stays at chance and validation loss grows.}
+\label{fig:q1b}
+\end{figure*}
+
+\section{Q2: CNN Versus MLP and Spatial Structure}
+
+A small CNN and an MLP were compared under three input conditions: clean images, a fixed spatial pixel permutation, and central $12\times12$ zero occlusion. The MLP had 1,578,506 parameters, while the CNN had 94,538 parameters. The same fixed permutation was applied consistently across images.
+
+\begin{table}[t]
+\centering
+\caption{Q2: Official test accuracy under different input conditions.}
+\label{tab:q2}
+\small
+\begin{tabular}{lrr}
+\toprule
+Input condition & MLP & CNN\\
+\midrule
+Clean & 49.46\% & 73.56\%\\
+Fixed pixel permutation & 50.35\% & 47.29\%\\
+Central occlusion & 47.68\% & 66.94\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On clean images, the CNN outperformed the MLP by 24.10 percentage points despite using substantially fewer parameters. Under fixed pixel permutation, CNN accuracy fell by 26.27 percentage points relative to its clean baseline and dropped slightly below the MLP (47.29\% vs.\ 50.35\%), while MLP accuracy remained approximately stable. This is consistent with the CNN's reliance on local spatial structure and the MLP's weaker built-in spatial assumptions. Central occlusion reduced CNN accuracy by 6.62 percentage points, a smaller degradation than the permutation condition, and the CNN still outperformed the MLP in that setting. The CNN therefore showed a strong advantage when image structure was preserved, but was more sensitive to the disruption of spatial neighbourhoods (Fig.~\ref{fig:q2curves}).
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.31\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q2_cnn_clean.png}
+\caption{CNN, clean}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q2_cnn_permuted.png}
+\caption{CNN, permuted}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q2_cnn_occluded.png}
+\caption{CNN, occluded}
+\end{subfigure}
+
+\vspace{2pt}
+\begin{subfigure}[t]{0.31\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q2_mlp_clean.png}
+\caption{MLP, clean}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q2_mlp_permuted.png}
+\caption{MLP, permuted}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q2_mlp_occluded.png}
+\caption{MLP, occluded}
+\end{subfigure}
+\caption{Q2: Learning curves for CNN and MLP under clean, fixed-permutation, and central-occlusion conditions.}
+\label{fig:q2curves}
+\end{figure*}
+
+\section{Q3: Convolutional Autoencoders}
+
+\subsection{Bottleneck Capacity and Reconstruction}
+Convolutional autoencoders with bottleneck channel counts of 4, 16, and 64 were trained to reconstruct clean CIFAR-10 images. The encoder uses two convolution and max-pooling stages, followed by a bottleneck convolution. The decoder uses transposed convolutions to restore the spatial resolution. The encoded spatial size is $8\times8$.
+
+\begin{table}[t]
+\centering
+\caption{Q3(a): Autoencoder reconstruction results.}
+\label{tab:q3ae}
+\small
+\begin{tabular}{rrrr}
+\toprule
+Channels & Parameters & Best val MSE & Test MSE\\
+\midrule
+4 & 59,527 & 0.004225 & 0.004236\\
+16 & 78,739 & 0.002100 & 0.002110\\
+64 & 155,587 & 0.001592 & 0.001599\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 64-channel bottleneck achieved the lowest validation and test reconstruction error. In this experiment, increasing bottleneck capacity improved reconstruction quality, at the cost of additional parameters (Table~\ref{tab:q3ae}, Fig.~\ref{fig:q3curves}).
+
+\subsection{Denoising Autoencoder}
+A 16-channel denoising autoencoder was trained using Gaussian noise with standard deviation 0.25, clipped to the valid image range. Noisy images were used as inputs and their corresponding clean images as targets. The best validation MSE was 0.005497, and the final test MSE was approximately 0.005510.
+
+A fixed CNN classifier was then evaluated on noisy images and on reconstructions produced by the clean-trained and denoising autoencoders. The CNN weights were kept fixed (Table~\ref{tab:q3denoise}, Figs.~\ref{fig:q3cleanrecon}--\ref{fig:q3denoiserecon}).
+
+\begin{table}[t]
+\centering
+\caption{Q3(b): Fixed CNN classification accuracy on noisy inputs and reconstructions.}
+\label{tab:q3denoise}
+\small
+\begin{tabular}{lrr}
+\toprule
+CNN input & Test accuracy & Test loss\\
+\midrule
+Gaussian noisy image & 18.29\% & 5.1827\\
+Clean-trained AE reconstruction & 40.53\% & 1.9631\\
+Denoising AE reconstruction & 50.70\% & 1.4202\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The denoising autoencoder reconstruction improved fixed-CNN accuracy by 32.41 percentage points compared with direct classification of noisy images. It also outperformed the reconstruction from the clean-trained autoencoder. This indicates that training the autoencoder explicitly to remove input noise can produce reconstructions that are more useful to the downstream classifier under the tested corruption.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.40\textwidth}
+\centering
+\includegraphics[width=\linewidth]{results/figures/q3_clean_ae_reconstructions.png}
+\caption{Clean-trained AE}
+\label{fig:q3cleanrecon}
+\end{subfigure}\hspace{0.05\textwidth}
+\begin{subfigure}[t]{0.40\textwidth}
+\centering
+\includegraphics[width=\linewidth]{results/figures/q3_denoising_reconstructions.png}
+\caption{Denoising AE}
+\label{fig:q3denoiserecon}
+\end{subfigure}
+\caption{Q3: Reconstruction examples. Top row: original images; middle row: Gaussian-noisy inputs ($\sigma=0.25$); bottom row: autoencoder output. The clean-trained AE largely reproduces the noise, whereas the denoising AE removes it at the cost of some blur.}
+\label{fig:q3recon}
+\end{figure*}
+
+\subsection{Frozen Linear Probes}
+The autoencoder encoders were frozen, and a linear classifier was trained on their extracted features. Only the linear probe was trained; the encoder weights remained unchanged.
+
+\begin{table}[t]
+\centering
+\caption{Q3(c): Frozen encoder linear-probe results.}
+\label{tab:q3probe}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Encoder & Feature dim. & Best val & Test\\
+\midrule
+AE-4 & 256 & 38.30\% & 38.06\%\\
+AE-16 & 1024 & 48.06\% & 47.43\%\\
+AE-64 & 4096 & 58.20\% & 58.48\%\\
+Denoising AE-16 & 1024 & 51.86\% & 51.29\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Larger bottlenecks improved linear-probe performance in this set of experiments. The denoising encoder also outperformed the clean AE-16 encoder on the test set. These findings suggest that the learned reconstruction features retain useful class information, although reconstruction quality alone does not guarantee class separability.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.23\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q3_ae_bottleneck_4_curves.png}
+\caption{AE-4}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.23\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q3_ae_bottleneck_16_curves.png}
+\caption{AE-16}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.23\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q3_ae_bottleneck_64_curves.png}
+\caption{AE-64}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.23\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q3_denoising_ae_curves.png}
+\caption{Denoising AE}
+\end{subfigure}
+\caption{Q3: Training and validation reconstruction-loss curves.}
+\label{fig:q3curves}
+\end{figure*}
+
+\section{Q4: SVM Classification and Unsupervised Clustering}
+
+\subsection{SVM Kernel and Hyperparameter Selection}
+A frozen CNN produced a 128-dimensional feature vector for each image. A fixed stratified subset of 5,000 training samples was used for SVM fitting. Linear, RBF, and polynomial kernels were evaluated for $C\in\{0.01,0.1,1,10,100\}$. The configuration with the highest validation accuracy was selected (Table~\ref{tab:q4svm}, Fig.~\ref{fig:q4svm}).
+
+\begin{table*}[t]
+\centering
+\caption{Q4(a): SVM results (all values in \%). Train and Val.\ are accuracies; SV is the support-vector fraction. The best validation accuracy is in bold.}
+\label{tab:q4svm}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{r|rrr|rrr|rrr}
+\toprule
+ & \multicolumn{3}{c|}{Linear} & \multicolumn{3}{c|}{RBF} & \multicolumn{3}{c}{Polynomial}\\
+$C$ & Train & Val. & SV & Train & Val. & SV & Train & Val. & SV\\
+\midrule
+0.01 & 79.80 & \textbf{71.48} & 65.68 & 59.60 & 58.04 & 100.00 & 69.72 & 65.98 & 88.82\\
+0.1  & 84.50 & 71.36 & 52.60 & 70.60 & 66.10 & 90.66 & 82.66 & 71.02 & 71.12\\
+1    & 87.64 & 69.50 & 47.28 & 86.88 & 71.20 & 73.90 & 95.86 & 70.66 & 63.78\\
+10   & 89.14 & 68.74 & 45.80 & 99.52 & 70.06 & 73.20 & 100.00 & 68.34 & 64.48\\
+100  & 89.26 & 68.52 & 45.48 & 100.00 & 69.64 & 73.56 & 100.00 & 68.32 & 64.50\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The selected model was a linear SVM with $C=0.01$. It achieved 71.48\% validation accuracy and 72.24\% test accuracy, with a support-vector fraction of 65.68\%. This is 1.32 percentage points below the clean CNN test accuracy of 73.56\% from Q2. Higher values of $C$ increased training accuracy but generally reduced validation accuracy. The RBF and polynomial models reached perfect or near-perfect training accuracy at high $C$, without corresponding validation improvements, indicating overfitting.
+
+\begin{figure*}[t]
+\centering
+\begin{subfigure}[t]{0.50\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q4_svm_sweep.png}
+\caption{Kernel and $C$ sweep}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\includegraphics[width=\linewidth]{results/figures/q4_svm_confusion_matrix.png}
+\caption{Selected SVM, test confusion matrix}
+\end{subfigure}
+\caption{Q4(a): SVM kernel/$C$ sweep (validation accuracy and support-vector fraction) and test confusion matrix of the selected linear SVM.}
+\label{fig:q4svm}
+\end{figure*}
+
+\subsection{Difficult Class Pairs and Boundary Analysis}
+The three largest pairwise confusion totals were cat--dog (349 errors), automobile--truck (179), and bird--deer (157). The corresponding pairwise models had 617, 318, and 415 support vectors out of 1,000 pairwise training examples, respectively.
+
+\begin{table}[t]
+\centering
+\caption{Q4(b): Most confused class pairs.}
+\label{tab:q4pairs}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Pair & A$\to$B & B$\to$A & Errors & SV frac.\\
+\midrule
+Cat--Dog & 157 & 192 & 349 & 61.7\%\\
+Auto.--Truck & 90 & 89 & 179 & 31.8\%\\
+Bird--Deer & 75 & 82 & 157 & 41.5\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cat and dog produced the largest confusion and the highest pairwise support-vector fraction, suggesting substantial overlap in the learned representation. Automobile and truck errors were nearly symmetric, as were bird and deer errors. For each pair, five test examples with decision scores closest to zero were retained as near-boundary examples (Fig.~\ref{fig:q4boundary}). Their scores were close to zero, consistent with ambiguous decisions near the pairwise boundary.
+
+\begin{figure*}[!t]
+\centering
+\begin{subfigure}[t]{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth]{results/figures/q4_boundary_cat_vs_dog.png}
+\caption{Cat vs.\ dog}
+\end{subfigure}
+
+\vspace{2pt}
+\begin{subfigure}[t]{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth]{results/figures/q4_boundary_automobile_vs_truck.png}
+\caption{Automobile vs.\ truck}
+\end{subfigure}
+
+\vspace{2pt}
+\begin{subfigure}[t]{0.60\textwidth}
+\centering
+\includegraphics[width=\linewidth]{results/figures/q4_boundary_bird_vs_deer.png}
+\caption{Bird vs.\ deer}
+\end{subfigure}
+\caption{Q4(b): Training support vectors (top row of each panel) and test examples nearest the pairwise decision boundary (bottom row).}
+\label{fig:q4boundary}
+\end{figure*}
+
+\subsection{K-Means Clustering}
+K-means was applied to the same 128-dimensional representation without using labels to fit the clusters. The candidate values $k\in\{8,10,12\}$ were compared using validation silhouette score (Fig.~\ref{fig:q4cluster}). The best score was obtained at $k=10$ (0.07340), compared with 0.07298 for $k=8$ and 0.06828 for $k=12$.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=0.85\linewidth]{results/figures/q4_cluster_selection.png}
+\caption{Q4(c): Validation silhouette score for candidate cluster counts.}
+\label{fig:q4cluster}
+\end{figure}
+
+On the test set, the selected clustering achieved ARI 0.19963 and NMI 0.31124. The classification--clustering disagreement rate was 57.07\%, using the training-derived cluster-to-class mapping and the script's comparison between mapped cluster assignments and classifier predictions.
+
+\begin{table*}[t]
+\centering
+\caption{Q4(c): Test-set cluster-to-class contingency table. Rows represent true CIFAR-10 classes and columns represent K-means clusters.}
+\label{tab:cluster_contingency}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{l|rrrrrrrrrr}
+\toprule
+Class & C0 & C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 \\
+\midrule
+Airplane   & 8 & 5 & 70 & 278 & 12 & 2 & 332 & 24 & 226 & 43 \\
+Automobile & 144 & 3 & 58 & 195 & 6 & 4 & 11 & 4 & 24 & 551 \\
+Bird       & 2 & 10 & 192 & 26 & 149 & 71 & 85 & 320 & 139 & 6 \\
+Cat        & 5 & 28 & 317 & 11 & 345 & 84 & 18 & 75 & 105 & 12 \\
+Deer       & 1 & 118 & 109 & 9 & 101 & 142 & 37 & 427 & 50 & 6 \\
+Dog        & 4 & 30 & 330 & 5 & 421 & 27 & 17 & 81 & 76 & 9 \\
+Frog       & 3 & 6 & 157 & 4 & 38 & 581 & 6 & 135 & 61 & 9 \\
+Horse      & 0 & 509 & 175 & 7 & 144 & 18 & 9 & 67 & 58 & 13 \\
+Ship       & 35 & 6 & 66 & 374 & 12 & 1 & 291 & 11 & 136 & 68 \\
+Truck      & 96 & 17 & 38 & 86 & 39 & 4 & 21 & 6 & 40 & 653 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The contingency table (Table~\ref{tab:cluster_contingency}) showed mixed semantic membership in several clusters. For example, one cluster contained 653 trucks and 551 automobiles, while another contained 421 dogs and 345 cats. A cluster with 581 frogs was more concentrated around a single class. Bird samples had the highest per-class disagreement rate (84.1\%), while ship samples had the lowest (35.3\%). The low silhouette values and modest ARI/NMI indicate that the learned representation does not form strongly separated unsupervised groups, even though it supports useful supervised classification.
+
+\section{Discussion}
+Across the experiments, architectural inductive bias had a substantial effect on image classification. The CNN outperformed the MLP on clean CIFAR-10 images and was particularly sensitive to spatial permutation, supporting the importance of local spatial structure. The MLP comparison also showed that similar parameter counts do not imply similar generalization behaviour, and the random-label experiment demonstrated the distinction between memorization and learning useful patterns.
+
+The autoencoder experiments showed that greater bottleneck capacity improved reconstruction and frozen linear-probe accuracy in the tested configurations. Denoising training improved the usefulness of reconstructions for a fixed downstream classifier under Gaussian corruption. Finally, the SVM results showed that a simple linear decision function can exploit a learned CNN feature space effectively. In contrast, K-means clustering achieved only modest agreement with semantic labels, highlighting the difference between supervised discriminative features and unsupervised cluster structure.
+
+\section{Limitations}
+The results are specific to the selected architectures, training schedules, random seed, and CIFAR-10 split. Q4 SVM experiments used a fixed 5,000-sample stratified subset rather than all training examples. The Q4 clustering comparison considered only three values of $k$. Pairwise boundary models were trained separately for the selected difficult class pairs and should not be confused with the selected multiclass SVM. The disagreement statistic is dependent on the training-derived cluster-to-class mapping and is not a standard clustering metric. ARI and NMI provide complementary label-based evaluations of the final clustering.
+
+\section{Conclusion}
+This study compared neural-network capacity, spatial inductive bias, autoencoder representations, SVM classification, and unsupervised clustering on CIFAR-10. The CNN achieved 73.56\% test accuracy on clean images, while the selected SVM achieved 72.24\% using frozen CNN features. The denoising autoencoder improved downstream classification accuracy on noisy images from 18.29\% to 50.70\%. However, K-means clustering achieved ARI 0.19963 and NMI 0.31124, showing that semantic classes were not cleanly recovered by unsupervised grouping. Overall, the experiments demonstrate that representation quality and the learning objective strongly influence downstream performance.
+
+\end{document}

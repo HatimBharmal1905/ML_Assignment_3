@@ -1,0 +1,71 @@
+[
+  {
+    "class_a": 3,
+    "class_b": 5,
+    "errors_a_to_b": 157,
+    "errors_b_to_a": 192,
+    "total_pair_errors": 349,
+    "pairwise_support_vector_count": 617,
+    "pairwise_training_count": 1000,
+    "near_boundary_test_indices": [
+      652,
+      9098,
+      9676,
+      8580,
+      8548
+    ],
+    "near_boundary_test_scores": [
+      -5.06343443912316e-05,
+      0.001447147654583425,
+      -0.0026123086196836454,
+      0.003428376064059102,
+      0.003575676648457593
+    ]
+  },
+  {
+    "class_a": 1,
+    "class_b": 9,
+    "errors_a_to_b": 90,
+    "errors_b_to_a": 89,
+    "total_pair_errors": 179,
+    "pairwise_support_vector_count": 318,
+    "pairwise_training_count": 1000,
+    "near_boundary_test_indices": [
+      8742,
+      8162,
+      2872,
+      3166,
+      6580
+    ],
+    "near_boundary_test_scores": [
+      0.00026345440871272663,
+      -0.002453580047741488,
+      0.0029218334649132593,
+      -0.005121344446232051,
+      0.006650740093499086
+    ]
+  },
+  {
+    "class_a": 2,
+    "class_b": 4,
+    "errors_a_to_b": 75,
+    "errors_b_to_a": 82,
+    "total_pair_errors": 157,
+    "pairwise_support_vector_count": 415,
+    "pairwise_training_count": 1000,
+    "near_boundary_test_indices": [
+      1942,
+      8086,
+      5919,
+      9858,
+      3346
+    ],
+    "near_boundary_test_scores": [
+      -0.0007861254599011991,
+      0.005328650500733667,
+      0.005531894939347692,
+      0.009076192735876093,
+      -0.009705729707393668
+    ]
+  }
+]

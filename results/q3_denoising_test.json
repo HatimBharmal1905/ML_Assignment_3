@@ -1,0 +1,5 @@
+{
+  "noise": "Gaussian",
+  "noise_std": 0.25,
+  "test_reconstruction_mse": 0.005509891655047734
+}

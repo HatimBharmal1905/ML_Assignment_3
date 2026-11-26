@@ -1,0 +1,58 @@
+[
+  {
+    "name": "q3_linear_probe_ae_bottleneck_4",
+    "feature_dimensions": 256,
+    "epochs": 30,
+    "best_validation_accuracy": 0.382999986410141,
+    "training_seconds": 9.845768213272095,
+    "encoder_frozen": true,
+    "test_accuracy": 0.3805999755859375,
+    "test_correct": 3806,
+    "test_total": 10000,
+    "encoder": "q3_ae_bottleneck_4",
+    "bottleneck_channels": 4,
+    "denoising_encoder": false
+  },
+  {
+    "name": "q3_linear_probe_ae_bottleneck_16",
+    "feature_dimensions": 1024,
+    "epochs": 30,
+    "best_validation_accuracy": 0.4805999994277954,
+    "training_seconds": 12.000403881072998,
+    "encoder_frozen": true,
+    "test_accuracy": 0.47429999709129333,
+    "test_correct": 4743,
+    "test_total": 10000,
+    "encoder": "q3_ae_bottleneck_16",
+    "bottleneck_channels": 16,
+    "denoising_encoder": false
+  },
+  {
+    "name": "q3_linear_probe_ae_bottleneck_64",
+    "feature_dimensions": 4096,
+    "epochs": 30,
+    "best_validation_accuracy": 0.5819999575614929,
+    "training_seconds": 21.786011457443237,
+    "encoder_frozen": true,
+    "test_accuracy": 0.5848000049591064,
+    "test_correct": 5848,
+    "test_total": 10000,
+    "encoder": "q3_ae_bottleneck_64",
+    "bottleneck_channels": 64,
+    "denoising_encoder": false
+  },
+  {
+    "name": "q3_linear_probe_denoising_ae",
+    "feature_dimensions": 1024,
+    "epochs": 30,
+    "best_validation_accuracy": 0.5185999870300293,
+    "training_seconds": 12.158265829086304,
+    "encoder_frozen": true,
+    "test_accuracy": 0.5128999948501587,
+    "test_correct": 5129,
+    "test_total": 10000,
+    "encoder": "q3_denoising_ae",
+    "bottleneck_channels": 16,
+    "denoising_encoder": true
+  }
+]

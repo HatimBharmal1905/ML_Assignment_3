@@ -1,0 +1,26 @@
+{
+  "classifier": "Q2 clean CNN, frozen",
+  "results": [
+    {
+      "condition": "corrupted",
+      "test_accuracy": 0.1829,
+      "test_loss": 5.18266293334961,
+      "correct": 1829,
+      "total": 10000
+    },
+    {
+      "condition": "clean_ae_reconstruction",
+      "test_accuracy": 0.4053,
+      "test_loss": 1.9630978788375855,
+      "correct": 4053,
+      "total": 10000
+    },
+    {
+      "condition": "denoising_ae_reconstruction",
+      "test_accuracy": 0.507,
+      "test_loss": 1.420221485519409,
+      "correct": 5070,
+      "total": 10000
+    }
+  ]
+}

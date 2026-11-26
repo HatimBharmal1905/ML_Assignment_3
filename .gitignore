@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# CIFAR-10 raw dataset
+data/cifar10/
+
+# Keep reproducibility split files
+!data/cifar10_split_seed_26013.npz
+!data/split_info_seed_26013.json
+
+# Temporary and OS files
+.DS_Store
+*.mkv
+*.mp4
+.ipynb_checkpoints/
+
+# Obsolete files and duplicate configuration
+README_NEXT_STEPS.md
+configs/configs/
